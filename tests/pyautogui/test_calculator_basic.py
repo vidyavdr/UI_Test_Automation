@@ -5,22 +5,24 @@ Automates the Windows Standard Calculator using PyAutoGUI.
 Tests arithmetic operations, clear functionality, and keyboard input.
 
 Prerequisites:
-  - Windows OS with Calculator (calc.exe) available
-  - The Calculator window must open and be visible on screen
-  - FAILSAFE is enabled: move mouse to top-left corner to abort
+- Windows OS with Calculator (calc.exe) available
+- The Calculator window must open and be visible on screen
+- FAILSAFE is enabled: move mouse to top-left corner to abort
 """
 
 import time
 import subprocess
+
 import pytest
 import pyautogui
+
 from utils.screenshot_helper import pyautogui_screenshot
 from tests.fixtures.test_data import CALCULATOR_OPERATIONS
 
 pytestmark = [pytest.mark.pyautogui, pytest.mark.regression]
 
 pyautogui.FAILSAFE = True
-pyautogui.PAUSE = 0.15   # Small delay between actions for stability
+pyautogui.PAUSE = 0.15  # Small delay between actions for stability
 
 
 # ------------------------------------------------------------------
@@ -53,10 +55,8 @@ def _press_keys(keys: list[str]) -> None:
 def _read_display() -> str:
     """
     Read the Calculator display value.
-    Uses pyautogui to locate the result region and returns the accessible text
-    via Windows accessibility — simplified here to keyboard copy.
+    Uses clipboard copy to retrieve the current display text.
     """
-    # Select all in display and copy (works in most Calculator versions)
     pyautogui.hotkey("ctrl", "c")
     time.sleep(0.1)
     import tkinter as tk
@@ -81,10 +81,8 @@ class TestCalculatorArithmetic:
     def test_calculator_opens_successfully(self):
         """Verify Calculator window is visible after launch."""
         time.sleep(0.5)
-        # If we can type into it without error, it's open
         pyautogui.press("1")
         pyautogui.press("escape")  # Clear
-        # No assertion needed — absence of exception == pass
 
     @pytest.mark.parametrize("input_keys,expected", CALCULATOR_OPERATIONS)
     def test_arithmetic_operation(self, input_keys, expected):
@@ -92,12 +90,11 @@ class TestCalculatorArithmetic:
         pyautogui.press("escape")  # Clear any prior state
         _press_keys(input_keys)
         screenshot_path = pyautogui_screenshot(f"calc_{'_'.join(input_keys)}")
-        # Result verification is via screenshot / visual — logged for manual review
         assert screenshot_path, "Screenshot should be captured after operation"
 
     def test_clear_resets_display(self):
         pyautogui.press("9")
-        pyautogui.press("escape")  # C / Escape clears entry
+        pyautogui.press("escape")
         screenshot_path = pyautogui_screenshot("calc_after_clear")
         assert screenshot_path
 

@@ -4,20 +4,20 @@ tests/selenium/test_login_form.py
 Functional tests for the login form on https://the-internet.herokuapp.com/login
 
 Covers:
-  - Successful login with valid credentials
-  - Error messages for invalid credentials (parametrised)
-  - Empty field validation
-  - Field retention on failed login
+- Successful login with valid credentials
+- Error messages for invalid credentials (parametrised)
+- Empty field validation
+- Field retention on failed login
 """
 
 import pytest
+
 from pages.login_page import LoginPage
 from tests.fixtures.test_data import (
     VALID_USERNAME,
     VALID_PASSWORD,
     INVALID_EMAILS,
 )
-
 
 pytestmark = [pytest.mark.selenium, pytest.mark.regression]
 
@@ -52,10 +52,10 @@ class TestLoginSuccess:
 class TestLoginErrors:
 
     @pytest.mark.parametrize("username,password", [
-        ("",          ""),
-        ("tomsmith",  "wrongpassword"),
-        ("notauser",  VALID_PASSWORD),
-        (" ",         VALID_PASSWORD),
+        ("", ""),
+        ("tomsmith", "wrongpassword"),
+        ("notauser", VALID_PASSWORD),
+        (" ", VALID_PASSWORD),
     ])
     def test_invalid_credentials_show_error(self, driver, username, password):
         page = LoginPage(driver).open()
@@ -83,8 +83,6 @@ class TestLoginErrors:
     def test_username_field_retains_value_after_failed_login(self, driver):
         page = LoginPage(driver).open()
         page.login("retained_user", "badpass")
-        # username field should NOT retain value (security best practice) or should
-        # This assertion documents observed behaviour — adjust per actual app behaviour
         assert page.username_field_value() in ("retained_user", "")
 
 
